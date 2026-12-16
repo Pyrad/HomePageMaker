@@ -14,4 +14,4 @@ url.cols.html
 /.idea/vcs.xml
 
 # Ignore logos, which would be copied from the repo's own
-./WebStackPage/assets/images/logos
+WebStackPage/assets/images/logos/
