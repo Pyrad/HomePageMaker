@@ -566,6 +566,12 @@ class URLMaker:
             # Assume current it is running on Linux or other platforms
             cpu_name = self.get_cpu_name()
 
+        # Starting from 2026-12-16, use the WebStackPage directory in current path
+        use_relative_dir_path = True
+        webStackPageDir = "./WebStackPage"
+        if use_relative_dir_path:
+            return webStackPageDir, cpu_name
+
         MyAsusPCCpuName = 'Intel(R) Core(TM) i5-4570 CPU @ 3.20GHz'
         MyLenovoCpuName = 'AMD Ryzen 5 3550H with Radeon Vega Mobile Gfx'
         MySnpsCpuName = '11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz'
