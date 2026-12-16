@@ -15,3 +15,7 @@ url.cols.html
 
 # Ignore logos, which would be copied from the repo's own
 WebStackPage/assets/images/logos/
+
+# Ignore WorkBuddy project data and Python cache
+.workbuddy/
+__pycache__/

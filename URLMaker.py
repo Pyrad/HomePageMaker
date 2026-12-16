@@ -10,14 +10,14 @@ from colorama import Back as clma_Back
 from getmac import get_mac_address as gma
 
 class URLMaker:
-    def __init__(self, url_list_file, default_img="github120x120.png", ncolumn=4):
+    def __init__(self, url_list_file, default_img="github120x120.png", ncolumn=6):
         """
         Constructor of class URLMaker
         :param url_list_file: A file which contains a list of URLs
-        :param ncolumn: How many icon/URL for a row to have on the page (body), default is 4
+        :param ncolumn: How many icon/URL for a row to have on the page (body), default is 6
         """
         self.url_file = url_list_file
-        self.ncol = ncolumn
+        self.ncol = max(1, int(ncolumn))
         self.dbg_row_limit = -1
         self.body_file = None
         self.index_file_head = "index_part_head.html"
@@ -75,6 +75,80 @@ class URLMaker:
         print(clma_Back.LIGHTYELLOW_EX + '[WARNING]', end="")
         print('', warnmsgstr)
 
+    def get_compact_grid_css(self):
+        """
+        Build a <style> block for the generated page:
+        - support any number of columns per row (self.ncol) instead of the
+          hard-coded Bootstrap col-sm-3 class (4 columns)
+        - tighten card padding/height/icon size so more sites fit on screen
+        """
+        ncol = max(1, int(self.ncol))
+        col_width = 100.0 / ncol
+        return (
+            '\t<style>\n'
+            f'\t/* Compact navigation grid: {ncol} cards per row */\n'
+            '\t.row.nav-grid-row {\n'
+            '\t\tmargin-left: -6px;\n'
+            '\t\tmargin-right: -6px;\n'
+            '\t}\n'
+            '\t.nav-grid-col {\n'
+            '\t\tposition: relative;\n'
+            '\t\tmin-height: 1px;\n'
+            '\t\tpadding-left: 6px;\n'
+            '\t\tpadding-right: 6px;\n'
+            '\t}\n'
+            '\t@media (min-width: 768px) {\n'
+            '\t\t.nav-grid-col {\n'
+            '\t\t\tfloat: left;\n'
+            f'\t\t\twidth: {col_width:.8f}%;\n'
+            '\t\t}\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 {\n'
+            '\t\theight: 62px;\n'
+            '\t\tmargin: 10px 0 0 0;\n'
+            '\t\tpadding: 8px 10px;\n'
+            '\t\tdisplay: flex;\n'
+            '\t\talign-items: center;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-comment-entry {\n'
+            '\t\tdisplay: flex;\n'
+            '\t\talign-items: center;\n'
+            '\t\twidth: 100%;\n'
+            '\t\tmin-width: 0;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-user-img {\n'
+            '\t\tflex: 0 0 auto;\n'
+            '\t\tline-height: 0;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-comment-entry img {\n'
+            '\t\tfloat: none;\n'
+            '\t\twidth: 36px;\n'
+            '\t\theight: 36px;\n'
+            '\t\tpadding: 0;\n'
+            '\t\tmargin: 0 8px 0 0;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-comment {\n'
+            '\t\tposition: static;\n'
+            '\t\t-webkit-transform: none;\n'
+            '\t\ttransform: none;\n'
+            '\t\tmargin-left: 0;\n'
+            '\t\tflex: 1 1 auto;\n'
+            '\t\tmin-width: 0;\n'
+            '\t\tline-height: 1.35;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-comment .xe-user-name {\n'
+            '\t\tfont-size: 13px;\n'
+            '\t\tmargin-bottom: 1px;\n'
+            '\t}\n'
+            '\t.xe-widget.xe-conversations.box2 .xe-comment p {\n'
+            '\t\tfont-size: 11px;\n'
+            '\t\tcolor: #999;\n'
+            '\t\tmargin: 0;\n'
+            '\t\t-webkit-line-clamp: 1;\n'
+            '\t}\n'
+            '\t</style>\n'
+        )
+
     def get_page_head_raw_text(self):
         return  '<head>\n'\
                 '\t<meta charset="utf-8">\n'\
@@ -111,6 +185,7 @@ class URLMaker:
                 '\t<meta name="twitter:title" content="Site Navigation twitter:title">\n'\
                 '\t<meta name="twitter:description" content="Site Navigation twitter:description">\n'\
                 '\t<meta name="twitter:image" content="http://www.webstack.cc/assets/images/webstack_banner_cn.png">\n'\
+                + self.get_compact_grid_css() + \
                 '</head>'
 
     def get_page_body_script_raw_text(self):
@@ -183,7 +258,7 @@ class URLMaker:
 
 
     def get_col_raw_text(self, url, imgf, webname, descri):
-        return  '\t\t\t\t<div class="col-sm-3">\n'\
+        return  '\t\t\t\t<div class="nav-grid-col">\n'\
                 '\t\t\t\t\t<div class="xe-widget xe-conversations box2 label-info" onclick="window.open(\'{}\', \'_blank\')" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{}">\n'\
                 '\t\t\t\t\t\t<div class="xe-comment-entry">\n'\
                 '\t\t\t\t\t\t\t<a class="xe-user-img">\n'\
@@ -331,14 +406,14 @@ class URLMaker:
             urllistlen = len(urllist)
             for item in urllist:
                 if colcnt == 0:
-                    allsectlines.append('\t\t\t<div class="row">')
+                    allsectlines.append('\t\t\t<div class="row nav-grid-row">')
                 str_url, str_webname, str_imgf, str_descri = item[0], item[1], item[2], item[3]
                 cur_col_line = self.get_col_raw_text(url=str_url, imgf=str_imgf, webname=str_webname, descri=str_descri)
                 allsectlines.append(cur_col_line)
-                if colcnt == 3 or cnt == urllistlen - 1:
+                if colcnt == self.ncol - 1 or cnt == urllistlen - 1:
                     allsectlines.append('\t\t\t</div>')
 
-                colcnt = (colcnt + 1) % 4
+                colcnt = (colcnt + 1) % self.ncol
                 cnt += 1
             allsectlines.append('\t\t\t<br />')
 
@@ -551,6 +626,13 @@ class URLMaker:
         return ""
 
     def get_data_dir_on_this_computer_by_cpu_name(self):
+        # Starting from 2026-12-16, use the WebStackPage directory in current path
+        use_relative_dir_path = True
+        if use_relative_dir_path:
+            # No need to query platform-specific CPU info (e.g. win32com) here
+            cpu_name = platform.processor() or self.get_cpu_name() or "unknown"
+            return "./WebStackPage", cpu_name
+
         cur_is_win = platform.system() == "Windows"
         cpu_name = "n/a"
         if cur_is_win is True:
@@ -558,19 +640,13 @@ class URLMaker:
             # For win32com, refer to the link below
             # https://learn.microsoft.com/zh-cn/windows/win32/cimwin32prov/win32-processor
             from win32com.client import GetObject
-            root_winmgmts = GetObject("winmgmts:root\cimv2")
+            root_winmgmts = GetObject("winmgmts:root\\cimv2")
             cpus = root_winmgmts.ExecQuery("Select * from Win32_Processor")
             cpu_name = cpus[0].Name
             cpu_name = cpu_name.strip()
         else:
             # Assume current it is running on Linux or other platforms
             cpu_name = self.get_cpu_name()
-
-        # Starting from 2026-12-16, use the WebStackPage directory in current path
-        use_relative_dir_path = True
-        webStackPageDir = "./WebStackPage"
-        if use_relative_dir_path:
-            return webStackPageDir, cpu_name
 
         MyAsusPCCpuName = 'Intel(R) Core(TM) i5-4570 CPU @ 3.20GHz'
         MyLenovoCpuName = 'AMD Ryzen 5 3550H with Radeon Vega Mobile Gfx'
@@ -627,7 +703,9 @@ class URLMaker:
 
         url_list_file = "classified_urls.html"
         str_imgf = "undef.png"
-        umkr = URLMaker(url_list_file=url_list_file, default_img=str_imgf)
+        ncolumn = 6  # Number of icons/URLs per row; try 5 or 6 for a denser page
+        umkr = URLMaker(url_list_file=url_list_file, default_img=str_imgf, ncolumn=ncolumn)
+        umkr.print_info("Using {} columns per row".format(umkr.ncol))
 
         logo_big = "../assets/images/worldwide.png"
         logo_small = "../assets/images/globe64.png"
