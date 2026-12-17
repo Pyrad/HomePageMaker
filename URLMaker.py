@@ -63,6 +63,24 @@ class URLMaker:
         """
         return True if os.path.isdir(fdir) else False
 
+    def ensure_dir(self, fdir, label="directory"):
+        """
+        Make sure a directory exists, creating it (and missing parents) if needed.
+        :param fdir: A directory path
+        :param label: Human readable name used in log messages
+        :return: True if the directory exists afterwards, otherwise False
+        """
+        if self.check_dir_exist(fdir):
+            return True
+        try:
+            os.makedirs(fdir, exist_ok=True)
+        except OSError as e:
+            self.print_error("failed to create {} {}".format(label, fdir))
+            self.print_error("  reason: {}".format(e))
+            return False
+        self.print_info("created {} {}".format(label, fdir))
+        return True
+
     def print_error(self, errmsgstr):
         print(clma_Back.RED + '[ ERROR ]', end="")
         print('', errmsgstr)
@@ -573,18 +591,9 @@ class URLMaker:
         if not self.check_file_exists(self.final_index_html):
             self.print_error("index file doesn't exist, skip copy")
             return
-        if not self.check_dir_exist(icon_dest):
-            # The logos directory is gitignored (generated content), so it does
-            # not exist in a fresh clone. Create it instead of aborting the copy.
-            try:
-                os.makedirs(icon_dest, exist_ok=True)
-            except OSError as e:
-                self.print_error("failed to create icon_dest directory {}".format(icon_dest))
-                self.print_error("  reason: {}".format(e))
-                return
-            self.print_info("created icon_dest directory {}".format(icon_dest))
-        if not self.check_dir_exist(index_html_dest):
-            self.print_error("index directory doesn't exist, skip copy")
+        if not self.ensure_dir(icon_dest, "icon_dest directory"):
+            return
+        if not self.ensure_dir(index_html_dest, "index_html_dest directory"):
             return
 
         # Copy index.html file
