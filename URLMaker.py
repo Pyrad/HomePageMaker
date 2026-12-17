@@ -574,9 +574,15 @@ class URLMaker:
             self.print_error("index file doesn't exist, skip copy")
             return
         if not self.check_dir_exist(icon_dest):
-            self.print_error("icon_dest directory doesn't exist, skip copy")
-            self.print_error("  icon_dest directory is {}".format(icon_dest))
-            return
+            # The logos directory is gitignored (generated content), so it does
+            # not exist in a fresh clone. Create it instead of aborting the copy.
+            try:
+                os.makedirs(icon_dest, exist_ok=True)
+            except OSError as e:
+                self.print_error("failed to create icon_dest directory {}".format(icon_dest))
+                self.print_error("  reason: {}".format(e))
+                return
+            self.print_info("created icon_dest directory {}".format(icon_dest))
         if not self.check_dir_exist(index_html_dest):
             self.print_error("index directory doesn't exist, skip copy")
             return
